@@ -1,0 +1,74 @@
+name: Desktop apps
+
+# Builds the Mac (.dmg), Windows (.exe) and Linux (.AppImage, .deb) apps.
+# Push a tag like v1.0.1 to publish a GitHub Release with all downloads attached;
+# run it by hand from the Actions tab to just build and download the files.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+            files: desktop/dist/*.dmg
+          - os: windows-latest
+            script: dist:win
+            files: desktop/dist/*.exe
+          - os: ubuntu-latest
+            script: dist:linux
+            files: |
+              desktop/dist/*.AppImage
+              desktop/dist/*.deb
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kanban-timer-${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Kanban Timer ${{ github.ref_name }}
+          files: out/*
+          body: |
+            A quiet, free pomodoro timer that counts the kanbans you finish.
+
+            **Download**
+            - **Mac** (Apple Silicon and Intel): `Kanban-Timer-…-mac.dmg`
+            - **Windows**: `Kanban-Timer-…-windows-setup.exe`
+            - **Linux**: `.AppImage` (any distro) or `.deb` (Ubuntu, Debian)
+
+            These builds are not signed with a paid developer certificate, so your system will warn you the first time. See [first launch](https://github.com/mettafore/kanban-timer#first-launch) in the README.

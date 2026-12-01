@@ -172,6 +172,7 @@ details[open] summary{color:var(--ink)}
     <div class="row"><span>Daily goal</span><div class="step"><button data-k="goal" data-d="-1" aria-label="Lower goal">−</button><output id="o-goal"></output><button data-k="goal" data-d="1" aria-label="Higher goal">+</button></div></div>
     <label class="tog" id="mbrow" hidden>Show time in menu bar <input type="checkbox" id="mb"></label>
     <p class="note" id="mbnote" hidden></p>
+    <label class="tog" id="loginrow" hidden>Open at login <input type="checkbox" id="login"></label>
     <label class="tog">Auto-start next timer <input type="checkbox" id="auto"></label>
     <label class="tog">Chime <input type="checkbox" id="sound"></label>
     <button class="link" id="preset">Reset lengths to 25 / 5 / 15</button>
@@ -394,6 +395,21 @@ $('mb').onchange=async e=>{
     trayOn=!!s&&s['menu-bar']==='granted';lastTray='';updateTray();syncMb(s);
   }else{st.cfg.menubar=false;save();trayOn=false;lastTray='';desk.tray.remove().catch(()=>{});syncMb()}
 };
+/* Standalone Mac app (Electron): same shape as the Claude desktop API, so one code path serves both */
+function nativeDesk(k){
+  const ok=()=>Promise.resolve(true),granted={notifications:'granted','menu-bar':'granted'};
+  if(k.platform!=='darwin')$('mbrow').firstChild.textContent='Show timer in system tray ';
+  k.openAtLoginSupported().then(v=>{$('loginrow').hidden=!v}).catch(()=>{});
+  k.getOpenAtLogin().then(v=>{$('login').checked=!!v}).catch(()=>{});
+  $('login').onchange=e=>k.setOpenAtLogin(e.target.checked).then(v=>{$('login').checked=!!v}).catch(()=>{});
+  return{
+    app:{dock:{setIcon:u=>k.setDockIcon(u),setBadge:t=>k.setBadge(t)}},
+    window:{setOptions:ok,show:()=>k.showWindow()},
+    notification:{show:o=>k.notify(o.body)},
+    tray:{set:o=>{const items=(o.menu||[]).map(m=>({label:m.label,type:m.type}));return k.setTray({title:o.title,toolTip:o.toolTip,items,progress:(running||left<total)&&total?1-left/total:-1},i=>{const m=(o.menu||[])[i];if(m&&m.click)m.click()})},remove:()=>k.removeTray()},
+    permissions:{state:n=>Promise.resolve(n?granted[n]:granted),request:()=>Promise.resolve(granted),manage:ok}
+  };
+}
 function notify(body){
   if(desk){desk.notification.show({body}).catch(()=>{});return}
   try{if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -414,7 +430,7 @@ if(WEB){
 
 (async()=>{
   try{
-    const d=await window.claude?.use?.('desktop');
+    const d=window.kanbanDesktop?nativeDesk(window.kanbanDesktop):await window.claude?.use?.('desktop');
     if(d&&d.app){
       desk=d;document.documentElement.classList.add('native');
       d.app.dock.setIcon(drawIcon()).catch(()=>{});

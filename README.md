@@ -1,6 +1,6 @@
 # Kanban Timer
 
-A quiet, free pomodoro timer that counts the kanbans (focus blocks) you finish. No account, no subscription, no upsell. Installs as an app on Mac, Windows, Linux, iPhone and Android.
+A quiet, free pomodoro timer that counts the kanbans (focus blocks) you finish. No account, no subscription, no upsell. Download it for Mac, Windows or Linux, or install it from the browser on any device, including iPhone and Android.
 
 **Use it:** https://mettafore.github.io/kanban-timer/
 
@@ -19,7 +19,27 @@ A quiet, free pomodoro timer that counts the kanbans (focus blocks) you finish. 
 
 Your counts and settings are saved on your device only. Nothing is sent anywhere.
 
-## Install it as an app
+## Download the desktop app
+
+**[Download the latest version](https://github.com/mettafore/kanban-timer/releases/latest)**
+
+| System | File |
+| --- | --- |
+| Mac (Apple Silicon and Intel) | `Kanban-Timer-…-mac.dmg`: open it and drag Kanban Timer to Applications |
+| Windows | `Kanban-Timer-…-windows-setup.exe` |
+| Linux | `.AppImage` (any distro) or `.deb` (Ubuntu, Debian) |
+
+The desktop app adds a **menu bar countdown** on Mac (on Windows and Linux the time shows in the tray tooltip, the window title and a taskbar progress bar), native notifications, today's count on the Dock icon, open at login (Mac and Windows), and it keeps running in the menu bar or tray when you close the window.
+
+### First launch
+
+These builds aren't signed with a paid Apple or Microsoft certificate, so your system warns you once:
+
+- **Mac:** double-click shows "Apple could not verify…". Click **Done**, then open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Kanban Timer. (On macOS 14 and earlier you can instead right-click the app → **Open** → **Open**.) After that it opens normally.
+- **Windows:** "Windows protected your PC" → **More info** → **Run anyway**.
+- **Linux (AppImage):** right-click the file → Properties → allow running as a program, or run `chmod +x Kanban-Timer-*.AppImage`. Then double-click it.
+
+## Or install it from the browser
 
 | Where | How |
 | --- | --- |
@@ -44,6 +64,8 @@ Press play once and allow notifications to get an alert when each kanban or brea
 ## Run it yourself
 
 Download `index.html` and open it in any browser. To edit, change `timer.html` and run `./build.sh` to regenerate `index.html`.
+
+To run or build the desktop app: `cd desktop && npm install && npm start` (or `npm run dist:mac`, `dist:win`, `dist:linux`). Pushing a tag like `v1.0.1` builds all three on GitHub Actions and publishes a Release.
 
 ## License
 
