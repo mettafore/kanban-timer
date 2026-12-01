@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A quiet, free pomodoro timer that counts the kanbans you finish. No account, no subscription.">
+<style>html,body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Kanban Timer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#080604">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500&display=swap" rel="stylesheet">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["notifications", "menu-bar"]}</script>
+<style>
+/* VOICE everyday, quiet and contemplative, matches a dark gallery desktop
+   IDEA one object lit in a dark room: the dial hangs centred like the thangka on the wallpaper
+   PICTURE a dark dial disc with a soft drop shadow, a fine gold ring draining as time passes
+   COLOUR warm near-black #080604, ivory ink, gold as the single accent, dim sand for breaks
+   TYPE SF Pro (system), ultralight numerals; Inter fallback off-Mac
+   LAYOUT one narrow centred column with lots of dark space; settings fold away */
+:root{color-scheme:dark;--ease:cubic-bezier(.23,1,.32,1);--bg:#080604;--ink:#ede4d3;--mute:#8a7f6e;--faint:#837868;--dim:#3a332a;--hair:rgba(237,228,211,.08);--track:rgba(237,228,211,.06);--gold:#d8a94a;--sand:#b8a98c;--accent:var(--gold)}
+*{box-sizing:border-box;min-width:0}
+::selection{background:rgba(216,169,74,.35);color:var(--ink)}
+input{caret-color:var(--gold)}
+@media(pointer:fine){html{overscroll-behavior:none}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:12px;background:#1a150f;border:1px solid var(--hair);box-shadow:0 12px 32px rgba(0,0,0,.6);font-size:13px;color:var(--ink);white-space:nowrap;z-index:5;transition:opacity 200ms var(--ease),transform 200ms var(--ease)}
+.toast[hidden]{display:flex!important;opacity:0;transform:translate(-50%,8px);pointer-events:none;visibility:hidden;transition:opacity 150ms ease,transform 150ms ease,visibility 0s 150ms}
+.toast button{border:0;background:rgba(216,169,74,.14);color:var(--gold);font:500 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border-radius:8px;padding:6px 12px;cursor:pointer}
+.keys{font-size:12px;color:var(--faint);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:12px 0 4px}
+.keys span{white-space:nowrap}
+.keys kbd{font:500 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:var(--mute);border:1px solid var(--hair);border-radius:5px;padding:1px 5px}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse 70% 50% at 50% 30%,rgba(216,169,74,.07),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 35%,#15110c 0%,#080604 65%) fixed,var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:440px;margin:0 auto;padding-block:clamp(20px,4vh,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:100%}
+html.native .wrap{padding-top:52px}
+.top{position:fixed;top:0;left:0;right:0;height:40px;-webkit-app-region:drag;display:flex;justify-content:flex-end;align-items:center;padding:0 14px;z-index:2}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.install{-webkit-app-region:no-drag;font:500 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border:1px solid var(--hair);background:transparent;color:var(--mute);border-radius:999px;padding:5px 12px;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.install:hover{color:var(--gold);border-color:rgba(216,169,74,.4)}}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;max-width:340px}
+.seg button{border:1px solid transparent;background:transparent;color:var(--faint);font:500 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;touch-action:manipulation;transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+.seg button small{font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--faint)}
+@media(hover:hover) and (pointer:fine){.seg button:hover{color:var(--ink);background:var(--track)}}
+.seg button[aria-pressed=true]{color:var(--ink);border-color:var(--hair);background:var(--track)}
+.seg button[aria-pressed=true] small{color:var(--accent)}
+.nudge{position:absolute;bottom:16%;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,6,4,.6);color:var(--mute);font:300 22px/1 -apple-system,Inter,sans-serif;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:opacity .2s var(--ease),transform .2s var(--ease),color .15s,border-color .15s}
+@media(hover:hover) and (pointer:fine){.nudge:hover{color:var(--gold);border-color:rgba(216,169,74,.45)}}
+.nudge:active{transform:scale(.97)}
+.nudge:disabled{opacity:.25;cursor:default}
+#dec{left:calc(50% - 52px)}#inc{right:calc(50% - 52px)}
+
+.dial{position:relative;width:min(100%,280px,40vh);aspect-ratio:1;margin-block:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dial.grab{cursor:grab}.dial.dragging{cursor:grabbing}
+.dial.dragging #arc{transition:none!important}
+#head{transition:r 150ms var(--ease)}
+.dial.grab #head,.dial.dragging #head{r:7}
+.nums text{fill:var(--faint);font:500 9px -apple-system,BlinkMacSystemFont,Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+.dial::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 50% 38%,#1a150f,#0c0906 75%);box-shadow:10px 25px 40px rgba(0,0,0,.67),0 0 0 1px rgba(237,228,211,.04) inset}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.time{font:200 clamp(48px,min(15vw,8.5vh),68px)/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phase{color:var(--mute);font-size:12px;margin-top:10px;display:flex;align-items:center;gap:10px}
+.pips{display:flex;gap:6px}
+.pips i{width:5px;height:5px;border-radius:50%;background:var(--dim)}
+.pips i.on{background:var(--gold)}
+.task{width:100%;max-width:300px;font:15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 4px;border:0;border-bottom:1px solid var(--hair);background:transparent;color:var(--ink);text-align:center;outline:none}
+.task::placeholder{color:var(--faint)}
+.task:focus{border-bottom-color:rgba(216,169,74,.5)}
+.ctrls{display:flex;gap:28px;align-items:center;justify-content:center}
+.ic{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:color .2s}
+@media(hover:hover) and (pointer:fine){.ic:hover{color:var(--ink)}}
+.ic svg{width:18px;height:18px}
+.go{width:64px;height:64px;border-radius:50%;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;display:grid;place-items:center;transition:transform 160ms var(--ease),background-color .2s ease,color .2s ease,border-color .2s ease}
+.go.on{background:var(--accent);color:#0c0906}
+@media(hover:hover) and (pointer:fine){.go:hover{background:var(--accent);color:#0c0906}}
+.go svg{width:22px;height:22px}
+button:active{transform:scale(.97)}
+button{transition:transform 160ms var(--ease),color .15s ease,background-color .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+.today{width:100%;max-width:340px;text-align:center}
+.count{color:var(--mute);font-size:14px}
+.count b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.fix{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.fix button{width:22px;height:22px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--mute);cursor:pointer;font-size:13px;line-height:1}
+@media(hover:hover) and (pointer:fine){.fix button:hover{color:var(--gold);border-color:rgba(216,169,74,.4)}}
+.goal{height:2px;border-radius:1px;background:var(--hair);margin:10px auto 0;max-width:200px;overflow:hidden}
+.hist{padding:6px 0 14px;border-bottom:1px solid var(--hair);margin-bottom:6px}
+.goal div{height:100%;background:var(--gold);transition:width .4s}
+.heat{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;max-width:300px;margin:0 auto}
+.heat i{aspect-ratio:1;border-radius:50%;background:var(--track)}
+.wl{display:flex;justify-content:space-between;color:var(--faint);font-size:11px;margin:8px auto 0;max-width:300px}
+.stats{display:flex;justify-content:center;gap:28px;margin-top:16px;color:var(--faint);font-size:11px}
+.stats b{font:400 15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;display:block;color:var(--mute);font-variant-numeric:tabular-nums}
+details{width:100%;max-width:340px}
+summary{min-height:44px}
+summary{list-style:none;cursor:pointer;color:var(--mute);border-radius:8px;font-size:13px;text-align:center;padding:8px;transition:color .2s;display:flex;justify-content:center;align-items:center;gap:6px}
+summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease)}
+details[open] summary::after{transform:rotate(225deg) translateY(-2px)}
+summary::-webkit-details-marker{display:none}
+details[open] summary{color:var(--ink)}
+@media(hover:hover) and (pointer:fine){summary:hover{color:var(--ink)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:9px;font-size:14px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:2px}
+.step button{border:0;background:transparent;color:var(--faint);width:30px;height:30px;font-size:16px;cursor:pointer;border-radius:50%}
+@media(hover:hover) and (pointer:fine){.step button:hover{color:var(--gold)}}
+.step output{min-width:72px;text-align:center;font-size:14px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tog{display:flex;justify-content:space-between;align-items:center;padding-block:9px;font-size:14px;color:var(--mute)}
+.tog input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--track);position:relative;cursor:pointer;transition:background .2s;border:1px solid var(--hair);margin:0}
+.tog input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.tog input:checked{background:rgba(216,169,74,.25);border-color:rgba(216,169,74,.4)}
+.tog input:checked::after{transform:translateX(14px);background:var(--gold)}
+.link{display:block;margin:6px auto 0;border:0;background:none;color:var(--mute);font:400 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer;padding:8px}
+@media(hover:hover) and (pointer:fine){.link:hover{color:var(--gold)}}
+.note{color:var(--faint);font-size:11px;text-align:center;margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){#arc,#head,.goal div{transition:none!important}button:active{transform:none}.toast,.toast[hidden]{transform:translateX(-50%)!important}}
+</style>
+
+<div class="top"><h1>Kanban Timer</h1><button class="install" id="install" hidden>Install as Mac app</button></div>
+<div class="wrap">
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="m-work" aria-pressed="true">Focus<small id="d-work">25 min</small></button>
+    <button id="m-short" aria-pressed="false">Break<small id="d-short">5 min</small></button>
+    <button id="m-long" aria-pressed="false">Long break<small id="d-long">15 min</small></button>
+  </div>
+  <div class="dial idle" id="dial">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <g id="ticks"></g>
+      <g class="nums"><text x="100" y="-8">60</text><text x="208" y="100">15</text><text x="100" y="208">30</text><text x="-8" y="100">45</text></g>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="var(--track)" stroke-width="1.5"/>
+      <circle id="arc" cx="100" cy="100" r="86" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .3s linear,stroke .4s"/>
+      <circle id="head" r="5" fill="var(--accent)" stroke="#0c0906" stroke-width="2"/>
+    </svg>
+    <div class="readout"><div class="time" id="time">25:00</div><div class="phase"><span id="phase">Focus</span><span class="pips" id="pips"></span></div><div style="height:15%"></div></div>
+    <button class="nudge" id="dec" aria-label="Shorter">−</button><button class="nudge" id="inc" aria-label="Longer">+</button>
+  </div>
+  <input class="task" id="task" name="task" autocomplete="off" spellcheck="false" placeholder="What are you working on…" maxlength="80" aria-label="What you're working on">
+  <div class="ctrls">
+    <button class="ic" id="reset" aria-label="Reset (R)" title="Reset (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/></svg></button>
+    <button class="go" id="go" aria-label="Start (Space)" title="Start / pause (Space)"><svg id="goi" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>
+    <button class="ic" id="skip" aria-label="Skip (S)" title="Skip (S)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 6v12l8.5-6zM15 6h2v12h-2z"/></svg></button>
+  </div>
+
+  <section class="today" aria-label="Today">
+    <div class="count"><b id="today">0</b> <span id="ofgoal">of 8 kanbans today</span></div>
+    <div class="goal"><div id="goalbar" style="width:0"></div></div>
+  </section>
+
+  <details>
+    <summary>History &amp; settings</summary>
+    <div class="hist">
+      <div class="heat" id="heat" aria-label="Last 14 days"></div>
+      <div class="wl"><span id="wfrom"></span><span>Today</span></div>
+      <div class="stats"><div><b id="s7">0</b>this week</div><div><b id="sall">0</b>all time</div><div><b id="sfocus">0m</b>focused</div></div>
+    </div>
+    <div class="row"><span>Long break every</span><div class="step"><button data-k="every" data-d="-1" aria-label="Fewer">−</button><output id="o-every"></output><button data-k="every" data-d="1" aria-label="More">+</button></div></div>
+    <div class="row"><span>Kanbans done today</span><div class="step"><button id="minus" aria-label="Remove one from today">−</button><output id="o-today">0</output><button id="plus" aria-label="Add one to today">+</button></div></div>
+    <div class="row"><span>Daily goal</span><div class="step"><button data-k="goal" data-d="-1" aria-label="Lower goal">−</button><output id="o-goal"></output><button data-k="goal" data-d="1" aria-label="Higher goal">+</button></div></div>
+    <label class="tog">Auto-start next timer <input type="checkbox" id="auto"></label>
+    <label class="tog">Chime <input type="checkbox" id="sound"></label>
+    <button class="link" id="preset">Reset lengths to 25 / 5 / 15</button>
+    <div class="keys"><span><kbd>Space</kbd> start/pause</span><span><kbd>↑</kbd> <kbd>↓</kbd> length</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> mode</span><span><kbd>R</kbd> reset</span><span><kbd>S</kbd> skip</span><span><kbd>Z</kbd> undo</span></div>
+    <p class="note" id="note">Saved in this browser.</p>
+  </details>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LIM={work:[5,60],short:[1,30],long:[5,45],every:[2,8],goal:[1,20]};
+const DEF={work:25,short:5,long:15,every:4,goal:8,auto:false,sound:true};
+let st={cfg:{...DEF},days:{},focusMin:0};
+let mode='work',total=DEF.work*60,left=total,endAt=0,running=false,streak=0,tick=null;
+let dbRef=null,saveT=null,desk=null,trayOn=false;
+const dayKey=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const C=2*Math.PI*86;
+const PLAY='<path d="M8 5.5v13l10.5-6.5z"/>',PAUSE='<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>';
+
+$('ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*Math.PI/30,big=i%5===0,r1=big?93:95,r2=97;return `<line x1="${(100+r1*Math.sin(a)).toFixed(2)}" y1="${(100-r1*Math.cos(a)).toFixed(2)}" x2="${(100+r2*Math.sin(a)).toFixed(2)}" y2="${(100-r2*Math.cos(a)).toFixed(2)}" stroke="var(--ink)" stroke-opacity="${big?.28:.1}" stroke-width="${big?1.2:.7}" stroke-linecap="round"/>`}).join('');
+$('arc').setAttribute('stroke-dasharray',C);
+
+function paintMode(){
+  document.documentElement.style.setProperty('--accent',mode==='work'?'var(--gold)':'var(--sand)');
+  ['work','short','long'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',m===mode));
+}
+function render(){
+  const f=Math.min(1,Math.max(0,left/3600)),a=f*2*Math.PI;
+  $('time').textContent=fmt(left);
+  $('arc').setAttribute('stroke-dashoffset',C*(1-f));
+  const hx=100+86*Math.sin(a),hy=100-86*Math.cos(a);
+  ['head'].forEach(id=>{$(id).setAttribute('cx',hx.toFixed(2));$(id).setAttribute('cy',hy.toFixed(2))});
+  $('phase').textContent=mode==='work'?'Focus':mode==='short'?'Break':'Long break';
+  const n=st.cfg.every,done=streak%n;
+  $('pips').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<done?'on':''}"></i>`).join('');
+  $('goi').innerHTML=running?PAUSE:PLAY;$('go').classList.toggle('on',running);$('go').setAttribute('aria-label',running?'Pause':'Start');
+  const idle=!running&&left===total;$('dial').classList.toggle('idle',idle);
+  const [lo,hi]=LIM[mode];$('dec').disabled=st.cfg[mode]<=lo||(left<total&&left<=60);$('inc').disabled=st.cfg[mode]>=hi;
+  $('skip').setAttribute('aria-label',mode==='work'?'Skip to break (S)':'Skip to focus (S)');$('skip').title=$('skip').getAttribute('aria-label');
+  $('dec').setAttribute('aria-label',`Shorter ${mode==='work'?'focus':mode==='short'?'break':'long break'}`);$('inc').setAttribute('aria-label',`Longer ${mode==='work'?'focus':mode==='short'?'break':'long break'}`);
+  document.title=running?fmt(left)+' · Kanban Timer':'Kanban Timer';
+  updateTray();
+}
+function renderStats(){
+  const today=st.days[dayKey(Date.now())]||0,g=st.cfg.goal;
+  $('today').textContent=today;
+  $('ofgoal').textContent=`of ${g} kanban${g===1?'':'s'} today`;
+  $('goalbar').style.width=Math.min(100,today/g*100)+'%';
+  const d=[];for(let i=13;i>=0;i--){const t=Date.now()-i*864e5;d.push({k:dayKey(t),v:st.days[dayKey(t)]||0,t})}
+  $('heat').innerHTML=d.map(x=>{const p=Math.min(1,x.v/g);return `<i title="${x.k}: ${x.v}" style="${x.v?`background:rgba(216,169,74,${(.2+p*.8).toFixed(2)})`:''}"></i>`}).join('');
+  $('wfrom').textContent=new Date(d[0].t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  $('s7').textContent=d.slice(7).reduce((a,x)=>a+x.v,0);
+  $('sall').textContent=Object.values(st.days).reduce((a,v)=>a+v,0);
+  const h=st.focusMin/60;$('sfocus').textContent=h<1?Math.round(st.focusMin)+'m':h.toFixed(1)+'h';
+  ['work','short','long'].forEach(k=>$('d-'+k).textContent=st.cfg[k]+' min');
+  $('o-today').textContent=today;$('o-every').textContent=st.cfg.every+' kanbans';$('o-goal').textContent=g;
+  $('auto').checked=!!st.cfg.auto;$('sound').checked=st.cfg.sound!==false;
+  if(desk)desk.app.dock.setBadge(today?String(today):'').catch(()=>{});
+}
+function setMode(m){mode=m;total=st.cfg[m]*60;left=total;stop();paintMode();render()}
+function start(){if(running)return;running=true;endAt=Date.now()+left*1000;tick=setInterval(step,250);render()}
+function stop(){running=false;clearInterval(tick);render()}
+function step(){left=(endAt-Date.now())/1000;if(left<=0){left=0;finish()}else render()}
+function finish(){
+  stop();chime();
+  const was=mode,task=$('task').value.trim();
+  if(mode==='work'){
+    const k=dayKey(Date.now());st.days[k]=(st.days[k]||0)+1;st.focusMin+=total/60;streak++;save();renderStats();
+    setMode(streak%st.cfg.every===0?'long':'short');
+  }else setMode('work');
+  notify(was==='work'?`Kanban done${task?': '+task:''}. Time for a ${mode==='long'?'long ':''}break.`:'Break over. Ready for the next kanban?');
+  if(st.cfg.auto)start();
+}
+let actx=null;
+function chime(){
+  if(st.cfg.sound===false)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    [0,.18,.36].forEach((t,i)=>{const o=actx.createOscillator(),g=actx.createGain(),T=actx.currentTime+t;o.type='sine';o.frequency.value=[880,1108.7,1318.5][i];
+      g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.18,T+.01);g.gain.exponentialRampToValueAtTime(.001,T+1.2);
+      o.connect(g).connect(actx.destination);o.start(T);o.stop(T+1.25)})}catch(e){}
+}
+
+/* controls */
+const toggle=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}askDesk();running?stop():start()};
+$('go').onclick=toggle;
+let undoSnap=null,toastT=null;
+function toast(msg){$('tmsg').textContent=msg;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undoSnap=null},5000)}
+function go(m,msg){
+  if(m===mode&&left===total&&!running)return;
+  const had=left<total;const snap={mode,total,left,running};
+  setMode(m);
+  if(had){undoSnap=snap;toast(msg)}
+}
+$('undo').onclick=()=>{const u=undoSnap;if(!u)return;undoSnap=null;$('toast').hidden=true;
+  mode=u.mode;total=u.total;left=u.left;paintMode();render();if(u.running)start()};
+const NAME={work:'Focus',short:'Break',long:'Long break'};
+const doReset=()=>go(mode,'Timer reset');
+const doSkip=()=>go(mode==='work'?'short':'work',mode==='work'?'Skipped to break · not counted':'Skipped to focus');
+$('reset').onclick=doReset;$('skip').onclick=doSkip;
+['work','short','long'].forEach(m=>$('m-'+m).onclick=()=>go(m,`Switched to ${NAME[m].toLowerCase()} · ${NAME[mode]} timer cleared`));
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k,[lo,hi]=LIM[k];st.cfg[k]=Math.min(hi,Math.max(lo,st.cfg[k]+(+b.dataset.d)));
+  render();renderStats();save();
+});
+const STEP={work:5,short:1,long:5};
+function setLen(v){
+  const [lo,hi]=LIM[mode];v=Math.min(hi,Math.max(lo,v));if(v===st.cfg[mode])return false;
+  if(left<total){const el=total-left;if(v*60-el<60)return false;total=v*60;left=total-el;if(running)endAt=Date.now()+left*1000}
+  else{total=v*60;left=total}
+  st.cfg[mode]=v;render();renderStats();save();return true;
+}
+function nudge(dir){setLen(st.cfg[mode]+dir*STEP[mode])}
+/* drag the outer ring like a kitchen timer: full turn = 60 min */
+{
+  const dial=$('dial');let drag=false,lastMin=0;
+  const polar=e=>{const r=dial.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+    let ang=Math.atan2(dx,-dy);if(ang<0)ang+=2*Math.PI;return{d:Math.hypot(dx,dy)/(r.width/2),min:ang/(2*Math.PI)*60}};
+  const onRing=p=>p.d>.72&&p.d<1.2;
+  dial.addEventListener('pointermove',e=>{
+    const p=polar(e);
+    if(!drag){dial.classList.toggle('grab',onRing(p)&&!e.target.closest('button'));return}
+    let m=p.min;const [lo,hi]=LIM[mode];
+    if(lastMin>45&&m<15)m=60;else if(lastMin<15&&m>45)m=0;   /* no wrap-around past 12 o'clock */
+    lastMin=m===60?59.9:m;
+    const stp=STEP[mode];setLen(Math.max(lo,Math.min(hi,Math.round(m/stp)*stp)));
+  });
+  dial.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;const p=polar(e);if(!onRing(p))return;
+    e.preventDefault();drag=true;lastMin=Math.min(59.9,left/60);dial.classList.add('dragging');dial.setPointerCapture(e.pointerId);
+    const stp=STEP[mode],[lo,hi]=LIM[mode];setLen(Math.max(lo,Math.min(hi,Math.round(p.min/stp)*stp)));lastMin=p.min;
+  });
+  const end=()=>{if(!drag)return;drag=false;dial.classList.remove('dragging')};
+  dial.addEventListener('pointerup',end);dial.addEventListener('pointercancel',end);
+  dial.addEventListener('pointerleave',()=>{if(!drag)dial.classList.remove('grab')});
+}
+$('dec').onclick=()=>nudge(-1);$('inc').onclick=()=>nudge(1);
+$('preset').onclick=()=>{Object.assign(st.cfg,{work:25,short:5,long:15});if(!running)setMode(mode);renderStats();save()};
+$('auto').onchange=e=>{st.cfg.auto=e.target.checked;save()};
+$('sound').onchange=e=>{st.cfg.sound=e.target.checked;save()};
+$('plus').onclick=()=>{const k=dayKey(Date.now());st.days[k]=(st.days[k]||0)+1;renderStats();save()};
+$('minus').onclick=()=>{const k=dayKey(Date.now());if(st.days[k]){st.days[k]--;renderStats();save()}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey)return;
+  if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='r'||e.key==='R')doReset();else if(e.key==='s'||e.key==='S')doSkip();else if(e.key==='Escape'&&undoSnap)$('undo').click();else if((e.key==='z'||e.key==='Z')&&undoSnap)$('undo').click();else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();nudge(1)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();nudge(-1)}else if(e.key==='1')$('m-work').click();else if(e.key==='2')$('m-short').click();else if(e.key==='3')$('m-long').click()});
+try{$('task').value=localStorage.getItem('kt-task')||''}catch(e){}
+$('task').oninput=e=>{try{localStorage.setItem('kt-task',e.target.value)}catch(_){}};
+
+/* persistence: private per-person doc, browser fallback */
+function save(){
+  try{localStorage.setItem('kt-state',JSON.stringify(st))}catch(e){}
+  if(!dbRef)return;
+  clearTimeout(saveT);saveT=setTimeout(()=>dbRef.set({cfg:st.cfg,days:st.days,focusMin:st.focusMin}).then(()=>$('note').textContent='Synced to your Claude account · private to you').catch(()=>$('note').textContent='Could not sync; kept in this browser.'),600);
+}
+function load(o){if(o&&typeof o==='object'){st={cfg:{...DEF,...(o.cfg||{})},days:{...(o.days||{})},focusMin:+o.focusMin||0};for(const k of ['work','short','long'])st.cfg[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],+st.cfg[k]||DEF[k]))}}
+try{load(JSON.parse(localStorage.getItem('kt-state')||'null'))}catch(e){}
+setMode('work');renderStats();
+
+/* Mac app: dock icon, badge, menu-bar countdown, notifications */
+function drawIcon(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1c1711');g.addColorStop(1,'#080604');
+  x.fillStyle=g;x.beginPath();x.roundRect(16,16,224,224,52);x.fill();
+  x.lineCap='round';x.lineWidth=14;x.strokeStyle='rgba(237,228,211,.08)';x.beginPath();x.arc(128,132,68,0,7);x.stroke();
+  x.strokeStyle='#d8a94a';x.lineWidth=10;x.beginPath();x.arc(128,132,68,-Math.PI/2,Math.PI*.95);x.stroke();
+  x.fillStyle='#d8a94a';x.beginPath();x.arc(128+68*Math.sin(Math.PI*1.45),132-68*Math.cos(Math.PI*1.45),9,0,7);x.fill();
+  return c.toDataURL('image/png');
+}
+function trayIcon(){
+  const c=document.createElement('canvas');c.width=c.height=36;const x=c.getContext('2d');
+  x.lineWidth=3.5;x.lineCap='round';x.strokeStyle='#000';x.beginPath();x.arc(18,19,12,0,7);x.stroke();
+  x.beginPath();x.moveTo(18,19);x.lineTo(18,11);x.stroke();return c.toDataURL('image/png');
+}
+const TICON=trayIcon();let lastTray='';
+function updateTray(){
+  if(!desk||!trayOn)return;
+  const title=running?fmt(left):'',key=title+'|'+running+mode;if(key===lastTray)return;lastTray=key;
+  desk.tray.set({icon:TICON,title,toolTip:running?`${mode==='work'?'Focus':'Break'} · ${fmt(left)} left`:'Paused',menu:[
+    {label:running?'Pause':'Start',click:toggle},{label:'Skip',click:doSkip},{label:'Reset',click:doReset},{type:'separator'},
+    {label:'Show window',click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{trayOn=false});
+}
+let asked=false;
+function askDesk(){
+  if(!desk||asked)return;asked=true;
+  desk.permissions.request(['notifications','menu-bar']).then(s=>{trayOn=s['menu-bar']==='granted';lastTray='';updateTray()}).catch(()=>{});
+}
+function notify(body){if(desk)desk.notification.show({body}).catch(()=>{})}
+
+(async()=>{
+  try{
+    const d=await window.claude?.use?.('desktop');
+    if(d&&d.app){
+      desk=d;document.documentElement.classList.add('native');
+      d.app.dock.setIcon(drawIcon()).catch(()=>{});
+      d.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:36,backgroundColor:'#080604',width:460,height:800,minWidth:360,minHeight:560}).catch(()=>{});
+      const ps=await d.permissions.state().catch(()=>null);
+      if(ps&&ps['menu-bar']==='granted'){trayOn=true;updateTray()}
+      if(ps&&ps['menu-bar']==='granted'&&ps.notifications==='granted')asked=true;
+      renderStats();
+    }else if(d&&d.install&&(await d.install.state())==='available'){
+      const b=$('install');b.hidden=false;
+      b.onclick=()=>d.install.request().then(r=>{if(r==='installed')b.textContent='Installed — open it from your Dock';}).catch(()=>{});
+    }
+  }catch(e){}
+})();
+(async()=>{
+  try{
+    const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    const id=user&&await user.id();if(!db||!id)return;
+    dbRef=db.collection('data/users/'+id).doc('kanban');
+    const snap=await dbRef.get();
+    if(snap.exists){const local=st;load(snap.data());
+      for(const [k,v] of Object.entries(local.days))if(v>(st.days[k]||0))st.days[k]=v;
+      st.focusMin=Math.max(st.focusMin,local.focusMin)}
+    if(!running&&left===total)setMode(mode);
+    renderStats();save();
+  }catch(e){}
+})();
+}
+</script>
+
+</body>
+</html>
