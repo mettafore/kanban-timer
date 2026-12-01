@@ -1,11 +1,13 @@
 name: Desktop apps
 
 # Builds the Mac (.dmg), Windows (.exe) and Linux (.AppImage, .deb) apps.
-# Push a tag like v1.0.1 to publish a GitHub Release with all downloads attached;
-# run it by hand from the Actions tab to just build and download the files.
+# Runs when the app changes on main. When desktop/package.json has a version
+# with no Release yet, it publishes Release v<version> with all downloads attached.
+# To ship an update: bump "version" in desktop/package.json and push.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['timer.html', 'build.sh', 'icons/**', 'desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:
@@ -52,16 +54,30 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - name: Read version, skip if already released
+        id: v
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=$(node -p "require('./desktop/package.json').version")
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.exists == 'false'
+        uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+      - if: steps.v.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
         with:
-          name: Kanban Timer ${{ github.ref_name }}
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Kanban Timer ${{ steps.v.outputs.tag }}
+          make_latest: 'true'
           files: out/*
           body: |
             A quiet, free pomodoro timer that counts the kanbans you finish.

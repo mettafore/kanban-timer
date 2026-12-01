@@ -65,7 +65,7 @@ Press play once and allow notifications to get an alert when each kanban or brea
 
 Download `index.html` and open it in any browser. To edit, change `timer.html` and run `./build.sh` to regenerate `index.html`.
 
-To run or build the desktop app: `cd desktop && npm install && npm start` (or `npm run dist:mac`, `dist:win`, `dist:linux`). Pushing a tag like `v1.0.1` builds all three on GitHub Actions and publishes a Release.
+To run or build the desktop app: `cd desktop && npm install && npm start` (or `npm run dist:mac`, `dist:win`, `dist:linux`). GitHub Actions builds all three whenever the app changes; bump `version` in `desktop/package.json` to publish a new Release.
 
 ## License
 
