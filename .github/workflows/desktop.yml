@@ -1,8 +1,8 @@
 name: Desktop apps
 
 # Builds the Mac (.dmg), Windows (.exe) and Linux (.AppImage, .deb) apps.
-# Runs when the app changes on main. When desktop/package.json has a version
-# with no Release yet, it publishes Release v<version> with all downloads attached.
+# Runs when the app changes on main and publishes Release v<version> (from
+# desktop/package.json) with the downloads attached, updating it on later runs.
 # To ship an update: bump "version" in desktop/package.json and push.
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15
             script: dist:mac
             files: desktop/dist/*.dmg
           - os: windows-latest
@@ -54,26 +54,27 @@ jobs:
 
   release:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # Publish whatever built, even if one platform failed or never got a runner;
+    # a later run for the same version adds or replaces the files on that Release.
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read version, skip if already released
+      - name: Read version
         id: v
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          v=$(node -p "require('./desktop/package.json').version")
-          echo "tag=v$v" >> "$GITHUB_OUTPUT"
-          if gh release view "v$v" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.v.outputs.exists == 'false'
-        uses: actions/download-artifact@v4
+        run: echo "tag=v$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           path: out
           merge-multiple: true
-      - if: steps.v.outputs.exists == 'false'
+      - name: Anything to publish?
+        id: f
+        run: if ls out/* >/dev/null 2>&1; then echo "any=true" >> "$GITHUB_OUTPUT"; else echo "any=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.f.outputs.any == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: false
           tag_name: ${{ steps.v.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: Kanban Timer ${{ steps.v.outputs.tag }}
