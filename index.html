@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A quiet, free pomodoro timer that counts the kanbans you finish. No account, no subscription.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kanban">
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -22,23 +29,23 @@
    LAYOUT one narrow centred column with lots of dark space; settings fold away */
 :root{color-scheme:dark;--ease:cubic-bezier(.23,1,.32,1);--bg:#080604;--ink:#ede4d3;--mute:#8a7f6e;--faint:#837868;--dim:#3a332a;--hair:rgba(237,228,211,.08);--track:rgba(237,228,211,.06);--gold:#d8a94a;--sand:#b8a98c;--accent:var(--gold)}
 *{box-sizing:border-box;min-width:0}
-::selection{background:rgba(216,169,74,.35);color:var(--ink)}
+::selection{background:color-mix(in srgb,var(--gold) 35%,transparent);color:var(--ink)}
 input{caret-color:var(--gold)}
 @media(pointer:fine){html{overscroll-behavior:none}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 16px;border-radius:12px;background:#1a150f;border:1px solid var(--hair);box-shadow:0 12px 32px rgba(0,0,0,.6);font-size:13px;color:var(--ink);white-space:nowrap;z-index:5;transition:opacity 200ms var(--ease),transform 200ms var(--ease)}
 .toast[hidden]{display:flex!important;opacity:0;transform:translate(-50%,8px);pointer-events:none;visibility:hidden;transition:opacity 150ms ease,transform 150ms ease,visibility 0s 150ms}
-.toast button{border:0;background:rgba(216,169,74,.14);color:var(--gold);font:500 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border-radius:8px;padding:6px 12px;cursor:pointer}
+.toast button{border:0;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);font:500 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border-radius:8px;padding:6px 12px;cursor:pointer}
 .keys{font-size:12px;color:var(--faint);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:12px 0 4px}
 .keys span{white-space:nowrap}
 .keys kbd{font:500 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif;color:var(--mute);border:1px solid var(--hair);border-radius:5px;padding:1px 5px}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(ellipse 70% 50% at 50% 30%,rgba(216,169,74,.07),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 35%,#15110c 0%,#080604 65%) fixed,var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:radial-gradient(ellipse 70% 50% at 50% 30%,color-mix(in srgb,var(--gold) 7%,transparent),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 35%,#15110c 0%,#080604 65%) fixed,var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .wrap{max-width:440px;margin:0 auto;padding-block:clamp(20px,4vh,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:100%}
 html.native .wrap{padding-top:52px}
 .top{position:fixed;top:0;left:0;right:0;height:40px;-webkit-app-region:drag;display:flex;justify-content:flex-end;align-items:center;padding:0 14px;z-index:2}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .install{-webkit-app-region:no-drag;font:500 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;border:1px solid var(--hair);background:transparent;color:var(--mute);border-radius:999px;padding:5px 12px;cursor:pointer}
-@media(hover:hover) and (pointer:fine){.install:hover{color:var(--gold);border-color:rgba(216,169,74,.4)}}
+@media(hover:hover) and (pointer:fine){.install:hover{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;max-width:340px}
 .seg button{border:1px solid transparent;background:transparent;color:var(--faint);font:500 13px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;touch-action:manipulation;transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
 .seg button small{font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--faint)}
@@ -46,7 +53,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .seg button[aria-pressed=true]{color:var(--ink);border-color:var(--hair);background:var(--track)}
 .seg button[aria-pressed=true] small{color:var(--accent)}
 .nudge{position:absolute;bottom:16%;width:36px;height:36px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,6,4,.6);color:var(--mute);font:300 22px/1 -apple-system,Inter,sans-serif;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;transition:opacity .2s var(--ease),transform .2s var(--ease),color .15s,border-color .15s}
-@media(hover:hover) and (pointer:fine){.nudge:hover{color:var(--gold);border-color:rgba(216,169,74,.45)}}
+@media(hover:hover) and (pointer:fine){.nudge:hover{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}}
 .nudge:active{transform:scale(.97)}
 .nudge:disabled{opacity:.25;cursor:default}
 #dec{left:calc(50% - 52px)}#inc{right:calc(50% - 52px)}
@@ -67,7 +74,7 @@ h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pips i.on{background:var(--gold)}
 .task{width:100%;max-width:300px;font:15px -apple-system,BlinkMacSystemFont,Inter,sans-serif;padding:8px 4px;border:0;border-bottom:1px solid var(--hair);background:transparent;color:var(--ink);text-align:center;outline:none}
 .task::placeholder{color:var(--faint)}
-.task:focus{border-bottom-color:rgba(216,169,74,.5)}
+.task:focus{border-bottom-color:color-mix(in srgb,var(--gold) 50%,transparent)}
 .ctrls{display:flex;gap:28px;align-items:center;justify-content:center}
 .ic{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:color .2s}
 @media(hover:hover) and (pointer:fine){.ic:hover{color:var(--ink)}}
@@ -84,7 +91,7 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
 .count b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .fix{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
 .fix button{width:22px;height:22px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:var(--mute);cursor:pointer;font-size:13px;line-height:1}
-@media(hover:hover) and (pointer:fine){.fix button:hover{color:var(--gold);border-color:rgba(216,169,74,.4)}}
+@media(hover:hover) and (pointer:fine){.fix button:hover{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}}
 .goal{height:2px;border-radius:1px;background:var(--hair);margin:10px auto 0;max-width:200px;overflow:hidden}
 .hist{padding:6px 0 14px;border-bottom:1px solid var(--hair);margin-bottom:6px}
 .goal div{height:100%;background:var(--gold);transition:width .4s}
@@ -106,10 +113,15 @@ details[open] summary{color:var(--ink)}
 .step button{border:0;background:transparent;color:var(--faint);width:30px;height:30px;font-size:16px;cursor:pointer;border-radius:50%}
 @media(hover:hover) and (pointer:fine){.step button:hover{color:var(--gold)}}
 .step output{min-width:72px;text-align:center;font-size:14px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sw{width:30px;height:30px;border-radius:50%;border:1px solid var(--hair);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.sw i{width:16px;height:16px;border-radius:50%;background:var(--c);transition:transform 160ms var(--ease)}
+.sw[aria-checked=true]{border-color:var(--c)}
+.sw[aria-checked=true] i{transform:scale(1.15)}
 .tog{display:flex;justify-content:space-between;align-items:center;padding-block:9px;font-size:14px;color:var(--mute)}
 .tog input{appearance:none;width:34px;height:20px;border-radius:10px;background:var(--track);position:relative;cursor:pointer;transition:background .2s;border:1px solid var(--hair);margin:0}
 .tog input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
-.tog input:checked{background:rgba(216,169,74,.25);border-color:rgba(216,169,74,.4)}
+.tog input:checked{background:color-mix(in srgb,var(--gold) 25%,transparent);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
 .tog input:checked::after{transform:translateX(14px);background:var(--gold)}
 .link{display:block;margin:6px auto 0;border:0;background:none;color:var(--mute);font:400 12px -apple-system,BlinkMacSystemFont,Inter,sans-serif;cursor:pointer;padding:8px}
 @media(hover:hover) and (pointer:fine){.link:hover{color:var(--gold)}}
@@ -154,6 +166,7 @@ details[open] summary{color:var(--ink)}
       <div class="wl"><span id="wfrom"></span><span>Today</span></div>
       <div class="stats"><div><b id="s7">0</b>this week</div><div><b id="sall">0</b>all time</div><div><b id="sfocus">0m</b>focused</div></div>
     </div>
+    <div class="row"><span id="acc-l">Accent</span><div class="swatches" id="swatches" role="radiogroup" aria-labelledby="acc-l"></div></div>
     <div class="row"><span>Long break every</span><div class="step"><button data-k="every" data-d="-1" aria-label="Fewer">−</button><output id="o-every"></output><button data-k="every" data-d="1" aria-label="More">+</button></div></div>
     <div class="row"><span>Kanbans done today</span><div class="step"><button id="minus" aria-label="Remove one from today">−</button><output id="o-today">0</output><button id="plus" aria-label="Add one to today">+</button></div></div>
     <div class="row"><span>Daily goal</span><div class="step"><button data-k="goal" data-d="-1" aria-label="Lower goal">−</button><output id="o-goal"></output><button data-k="goal" data-d="1" aria-label="Higher goal">+</button></div></div>
@@ -170,7 +183,7 @@ details[open] summary{color:var(--ink)}
 {
 const $=id=>document.getElementById(id);
 const LIM={work:[5,60],short:[1,30],long:[5,45],every:[2,8],goal:[1,20]};
-const DEF={work:25,short:5,long:15,every:4,goal:8,auto:false,sound:true};
+const DEF={work:25,short:5,long:15,every:4,goal:8,auto:false,sound:true,accent:'gold'};
 let st={cfg:{...DEF},days:{},focusMin:0};
 let mode='work',total=DEF.work*60,left=total,endAt=0,running=false,streak=0,tick=null;
 let dbRef=null,saveT=null,desk=null,trayOn=false;
@@ -182,6 +195,22 @@ const PLAY='<path d="M8 5.5v13l10.5-6.5z"/>',PAUSE='<path d="M7 5h3.5v14H7zM13.5
 $('ticks').innerHTML=Array.from({length:60},(_,i)=>{const a=i*Math.PI/30,big=i%5===0,r1=big?93:95,r2=97;return `<line x1="${(100+r1*Math.sin(a)).toFixed(2)}" y1="${(100-r1*Math.cos(a)).toFixed(2)}" x2="${(100+r2*Math.sin(a)).toFixed(2)}" y2="${(100-r2*Math.cos(a)).toFixed(2)}" stroke="var(--ink)" stroke-opacity="${big?.28:.1}" stroke-width="${big?1.2:.7}" stroke-linecap="round"/>`}).join('');
 $('arc').setAttribute('stroke-dasharray',C);
 
+const THEMES=[
+  {id:'gold',name:'Gold',a:'#d8a94a',b:'#b8a98c'},
+  {id:'rose',name:'Rose gold',a:'#dca08a',b:'#bba49c'},
+  {id:'silver',name:'Silver',a:'#c4c8cf',b:'#9da2aa'},
+  {id:'jade',name:'Jade',a:'#74bf9c',b:'#a0b3a9'},
+  {id:'lapis',name:'Lapis',a:'#86a3ee',b:'#a6adc4'},
+  {id:'garnet',name:'Garnet',a:'#d97a86',b:'#bba0a4'},
+  {id:'amethyst',name:'Amethyst',a:'#b196e2',b:'#ada5bf'}];
+const theme=()=>THEMES.find(t=>t.id===st.cfg.accent)||THEMES[0];
+function favicon(){try{let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=drawIcon(64)}catch(e){}}
+function applyTheme(){
+  const t=theme(),r=document.documentElement.style;r.setProperty('--gold',t.a);r.setProperty('--sand',t.b);
+  $('swatches').innerHTML=THEMES.map(x=>`<button class="sw" role="radio" aria-checked="${x.id===t.id}" aria-label="${x.name}" title="${x.name}" data-id="${x.id}" style="--c:${x.a}"><i></i></button>`).join('');
+  favicon();if(desk)desk.app.dock.setIcon(drawIcon()).catch(()=>{});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;st.cfg.accent=b.dataset.id;applyTheme();save();$('swatches').querySelector(`[data-id="${b.dataset.id}"]`)?.focus()});
 function paintMode(){
   document.documentElement.style.setProperty('--accent',mode==='work'?'var(--gold)':'var(--sand)');
   ['work','short','long'].forEach(m=>$('m-'+m).setAttribute('aria-pressed',m===mode));
@@ -209,7 +238,7 @@ function renderStats(){
   $('ofgoal').textContent=`of ${g} kanban${g===1?'':'s'} today`;
   $('goalbar').style.width=Math.min(100,today/g*100)+'%';
   const d=[];for(let i=13;i>=0;i--){const t=Date.now()-i*864e5;d.push({k:dayKey(t),v:st.days[dayKey(t)]||0,t})}
-  $('heat').innerHTML=d.map(x=>{const p=Math.min(1,x.v/g);return `<i title="${x.k}: ${x.v}" style="${x.v?`background:rgba(216,169,74,${(.2+p*.8).toFixed(2)})`:''}"></i>`}).join('');
+  $('heat').innerHTML=d.map(x=>{const p=Math.min(1,x.v/g);return `<i title="${x.k}: ${x.v}" style="${x.v?`background:color-mix(in srgb,var(--gold) ${Math.round(20+p*80)}%,transparent)`:''}"></i>`}).join('');
   $('wfrom').textContent=new Date(d[0].t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('s7').textContent=d.slice(7).reduce((a,x)=>a+x.v,0);
   $('sall').textContent=Object.values(st.days).reduce((a,v)=>a+v,0);
@@ -218,10 +247,12 @@ function renderStats(){
   $('o-today').textContent=today;$('o-every').textContent=st.cfg.every+' kanbans';$('o-goal').textContent=g;
   $('auto').checked=!!st.cfg.auto;$('sound').checked=st.cfg.sound!==false;
   if(desk)desk.app.dock.setBadge(today?String(today):'').catch(()=>{});
+  else try{if(navigator.setAppBadge)today?navigator.setAppBadge(today).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}catch(e){}
 }
 function setMode(m){mode=m;total=st.cfg[m]*60;left=total;stop();paintMode();render()}
-function start(){if(running)return;running=true;endAt=Date.now()+left*1000;tick=setInterval(step,250);render()}
-function stop(){running=false;clearInterval(tick);render()}
+let finT=null;
+function start(){if(running)return;running=true;endAt=Date.now()+left*1000;tick=setInterval(step,250);clearTimeout(finT);finT=setTimeout(step,left*1000+30);render()}
+function stop(){running=false;clearInterval(tick);clearTimeout(finT);render()}
 function step(){left=(endAt-Date.now())/1000;if(left<=0){left=0;finish()}else render()}
 function finish(){
   stop();chime();
@@ -243,7 +274,7 @@ function chime(){
 }
 
 /* controls */
-const toggle=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}askDesk();running?stop():start()};
+const toggle=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}askDesk();askWeb();running?stop():start()};
 $('go').onclick=toggle;
 let undoSnap=null,toastT=null;
 function toast(msg){$('tmsg').textContent=msg;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;undoSnap=null},5000)}
@@ -267,7 +298,7 @@ document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{
 const STEP={work:5,short:1,long:5};
 function setLen(v){
   const [lo,hi]=LIM[mode];v=Math.min(hi,Math.max(lo,v));if(v===st.cfg[mode])return false;
-  if(left<total){const el=total-left;if(v*60-el<60)return false;total=v*60;left=total-el;if(running)endAt=Date.now()+left*1000}
+  if(left<total){const el=total-left;if(v*60-el<60)return false;total=v*60;left=total-el;if(running){endAt=Date.now()+left*1000;clearTimeout(finT);finT=setTimeout(step,left*1000+30)}}
   else{total=v*60;left=total}
   st.cfg[mode]=v;render();renderStats();save();return true;
 }
@@ -314,16 +345,16 @@ function save(){
 }
 function load(o){if(o&&typeof o==='object'){st={cfg:{...DEF,...(o.cfg||{})},days:{...(o.days||{})},focusMin:+o.focusMin||0};for(const k of ['work','short','long'])st.cfg[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],+st.cfg[k]||DEF[k]))}}
 try{load(JSON.parse(localStorage.getItem('kt-state')||'null'))}catch(e){}
-setMode('work');renderStats();
+applyTheme();setMode('work');renderStats();
 
 /* Mac app: dock icon, badge, menu-bar countdown, notifications */
-function drawIcon(){
-  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+function drawIcon(px=256,acc){
+  acc=acc||theme().a;const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');x.scale(px/256,px/256);
   const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1c1711');g.addColorStop(1,'#080604');
   x.fillStyle=g;x.beginPath();x.roundRect(16,16,224,224,52);x.fill();
   x.lineCap='round';x.lineWidth=14;x.strokeStyle='rgba(237,228,211,.08)';x.beginPath();x.arc(128,132,68,0,7);x.stroke();
-  x.strokeStyle='#d8a94a';x.lineWidth=10;x.beginPath();x.arc(128,132,68,-Math.PI/2,Math.PI*.95);x.stroke();
-  x.fillStyle='#d8a94a';x.beginPath();x.arc(128+68*Math.sin(Math.PI*1.45),132-68*Math.cos(Math.PI*1.45),9,0,7);x.fill();
+  x.strokeStyle=acc;x.lineWidth=10;x.beginPath();x.arc(128,132,68,-Math.PI/2,Math.PI*.95);x.stroke();
+  x.fillStyle=acc;x.beginPath();x.arc(128+68*Math.sin(Math.PI*1.45),132-68*Math.cos(Math.PI*1.45),9,0,7);x.fill();
   return c.toDataURL('image/png');
 }
 function trayIcon(){
@@ -344,7 +375,23 @@ function askDesk(){
   if(!desk||asked)return;asked=true;
   desk.permissions.request(['notifications','menu-bar']).then(s=>{trayOn=s['menu-bar']==='granted';lastTray='';updateTray()}).catch(()=>{});
 }
-function notify(body){if(desk)desk.notification.show({body}).catch(()=>{})}
+function notify(body){
+  if(desk){desk.notification.show({body}).catch(()=>{});return}
+  try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const o={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'kanban-timer'};
+    if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Kanban Timer',o));else new Notification('Kanban Timer',o)}catch(e){}
+}
+/* installable web app (GitHub Pages): install prompt, offline, notifications, badge */
+const WEB=(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname);
+let webAsked=false;
+function askWeb(){if(desk||webAsked)return;webAsked=true;try{if(WEB&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}}
+if(WEB){
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  let ip=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;const b=$('install');b.textContent='Install app';b.hidden=false;
+    b.onclick=async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(_){}ip=null;b.hidden=true}});
+  window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+}
 
 (async()=>{
   try{
@@ -373,7 +420,7 @@ function notify(body){if(desk)desk.notification.show({body}).catch(()=>{})}
       for(const [k,v] of Object.entries(local.days))if(v>(st.days[k]||0))st.days[k]=v;
       st.focusMin=Math.max(st.focusMin,local.focusMin)}
     if(!running&&left===total)setMode(mode);
-    renderStats();save();
+    applyTheme();renderStats();save();
   }catch(e){}
 })();
 }
