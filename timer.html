@@ -154,6 +154,8 @@ details[open] summary{color:var(--ink)}
     <div class="row"><span>Long break every</span><div class="step"><button data-k="every" data-d="-1" aria-label="Fewer">−</button><output id="o-every"></output><button data-k="every" data-d="1" aria-label="More">+</button></div></div>
     <div class="row"><span>Kanbans done today</span><div class="step"><button id="minus" aria-label="Remove one from today">−</button><output id="o-today">0</output><button id="plus" aria-label="Add one to today">+</button></div></div>
     <div class="row"><span>Daily goal</span><div class="step"><button data-k="goal" data-d="-1" aria-label="Lower goal">−</button><output id="o-goal"></output><button data-k="goal" data-d="1" aria-label="Higher goal">+</button></div></div>
+    <label class="tog" id="mbrow" hidden>Show time in menu bar <input type="checkbox" id="mb"></label>
+    <p class="note" id="mbnote" hidden></p>
     <label class="tog">Auto-start next timer <input type="checkbox" id="auto"></label>
     <label class="tog">Chime <input type="checkbox" id="sound"></label>
     <button class="link" id="preset">Reset lengths to 25 / 5 / 15</button>
@@ -349,16 +351,33 @@ function trayIcon(){
 const TICON=trayIcon();let lastTray='';
 function updateTray(){
   if(!desk||!trayOn)return;
-  const title=running?fmt(left):'',key=title+'|'+running+mode;if(key===lastTray)return;lastTray=key;
-  desk.tray.set({icon:TICON,title,toolTip:running?`${mode==='work'?'Focus':'Break'} · ${fmt(left)} left`:'Paused',menu:[
+  if(st.cfg.menubar===false)return;
+  const title=(running?'':left<total?'❙❙ ':'')+fmt(left),key=title+'|'+running+mode;if(key===lastTray)return;lastTray=key;
+  desk.tray.set({icon:TICON,title,toolTip:`${NAME[mode]} · ${running?fmt(left)+' left':left<total?'paused':'ready'}`,menu:[
     {label:running?'Pause':'Start',click:toggle},{label:'Skip',click:doSkip},{label:'Reset',click:doReset},{type:'separator'},
-    {label:'Show window',click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{trayOn=false});
+    {label:'Show window',click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{trayOn=false;syncMb()});
 }
 let asked=false;
 function askDesk(){
   if(!desk||asked)return;asked=true;
-  desk.permissions.request(['notifications','menu-bar']).then(s=>{trayOn=s['menu-bar']==='granted';lastTray='';updateTray()}).catch(()=>{});
+  desk.permissions.request(st.cfg.menubar===false?['notifications']:['notifications','menu-bar']).then(s=>{trayOn=s['menu-bar']==='granted';lastTray='';updateTray();syncMb(s)}).catch(()=>{});
 }
+async function syncMb(ps){
+  if(!desk)return;ps=ps||await desk.permissions.state().catch(()=>null);
+  const g=ps&&ps['menu-bar']==='granted',on=st.cfg.menubar!==false&&g&&trayOn;
+  $('mb').checked=on;
+  const n=$('mbnote');
+  if(st.cfg.menubar!==false&&ps&&ps['menu-bar']==='denied'){n.hidden=false;n.innerHTML='Menu bar access is off for this app. <button class="link" id="mbperm" style="display:inline;margin:0;padding:0 2px">Open permissions</button>';
+    $('mbperm').onclick=()=>desk.permissions.manage().then(()=>syncMb()).catch(()=>{})}
+  else n.hidden=true;
+}
+$('mb').onchange=async e=>{
+  if(!desk)return;
+  if(e.target.checked){st.cfg.menubar=true;save();
+    const s=await desk.permissions.request(['menu-bar']).catch(()=>null);
+    trayOn=!!s&&s['menu-bar']==='granted';lastTray='';updateTray();syncMb(s);
+  }else{st.cfg.menubar=false;save();trayOn=false;lastTray='';desk.tray.remove().catch(()=>{});syncMb()}
+};
 function notify(body){
   if(desk){desk.notification.show({body}).catch(()=>{});return}
   try{if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -385,7 +404,9 @@ if(WEB){
       d.app.dock.setIcon(drawIcon()).catch(()=>{});
       d.window.setOptions({titleBarStyle:'hiddenInset',dragHeight:36,backgroundColor:'#080604',width:460,height:800,minWidth:360,minHeight:560}).catch(()=>{});
       const ps=await d.permissions.state().catch(()=>null);
-      if(ps&&ps['menu-bar']==='granted'){trayOn=true;updateTray()}
+      $('mbrow').hidden=false;
+      if(ps&&ps['menu-bar']==='granted'&&st.cfg.menubar!==false){trayOn=true;updateTray()}
+      syncMb(ps);
       if(ps&&ps['menu-bar']==='granted'&&ps.notifications==='granted')asked=true;
       renderStats();
     }else if(d&&d.install&&(await d.install.state())==='available'){
